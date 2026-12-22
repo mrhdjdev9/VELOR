@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELØR — Beyond Ordinary</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+background:#080808;
+color:white;
+font-family:'Montserrat',sans-serif;
+overflow-x:hidden;
+}
+::selection{background:white;color:black}
+.nav{
+border-bottom:1px solid #222;
+background:rgba(8,8,8,.85);
+backdrop-filter:blur(15px);
+}
+.hero{
+min-height:90vh;
+background:
+linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.1)),
+url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=1800') center/cover;
+display:flex;
+align-items:center;
+padding:9%;
+}
+.hero h1{
+font-size:clamp(65px,12vw,150px);
+font-weight:800;
+letter-spacing:-9px;
+line-height:.85;
+}
+.mono{font-family:'DM Mono',monospace}
+.product{
+background:#111;
+border:1px solid #222;
+overflow:hidden;
+transition:.4s;
+}
+.product:hover{
+transform:translateY(-8px);
+border-color:#777;
+}
+.product img{
+width:100%;
+height:390px;
+object-fit:cover;
+transition:.6s;
+}
+.product:hover img{transform:scale(1.06)}
+.btn{
+border:1px solid white;
+padding:13px 25px;
+font-size:11px;
+letter-spacing:2px;
+transition:.3s;
+}
+.btn:hover{background:white;color:black}
+.cart{
+position:fixed;
+top:0;right:-100%;
+width:min(400px,100%);
+height:100vh;
+background:#111;
+z-index:100;
+padding:30px;
+transition:.4s;
+border-left:1px solid #333;
+}
+.cart.open{right:0}
+</style>
+</head>
+
+<body>
+
+<nav class="nav fixed top-0 w-full z-50 px-6 md:px-12 py-5 flex justify-between items-center">
+<a href="#" class="text-2xl font-extrabold tracking-widest">VELØR<span class="text-gray-500">.</span></a>
+
+<div class="hidden md:flex gap-10 text-xs tracking-widest text-gray-400">
+<a href="#collection">COLLECTION</a>
+<a href="#about">ABOUT</a>
+<a href="#contact">CONTACT</a>
+</div>
+
+<button onclick="toggleCart()" class="mono text-xs">
+BAG (<span id="cartCount">0</span>)
+</button>
+</nav>
+
+<section class="hero">
+<div>
+<p class="mono text-xs tracking-[5px] text-gray-400 mb-8">NEW COLLECTION — 2026</p>
+<h1>BEYOND<br><span class="italic text-gray-400">ORDINARY.</span></h1>
+<p class="text-gray-300 text-sm mt-8 max-w-md leading-7">
+Designed for those who create their own identity.
+Not made to follow. Made to stand out.
+</p>
+<a href="#collection" class="btn inline-block mt-10">EXPLORE COLLECTION</a>
+</div>
+</section>
+
+<section id="collection" class="px-6 md:px-12 py-24">
+
+<div class="flex justify-between items-end mb-12">
+<div>
+<p class="mono text-xs text-gray-500 mb-3">01 / COLLECTION</p>
+<h2 class="text-4xl md:text-6xl font-bold">LATEST DROPS.</h2>
+</div>
+<p class="mono text-xs text-gray-500">VELØR STUDIO</p>
+</div>
+
+<div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+</section>
+
+<section id="about" class="py-28 px-8 text-center border-t border-gray-900">
+<p class="mono text-xs text-gray-500 tracking-widest mb-6">OUR PHILOSOPHY</p>
+<h2 class="text-4xl md:text-7xl font-bold tracking-tight">BE YOUR<br>OWN STANDARD.</h2>
+<p class="text-gray-500 max-w-lg mx-auto mt-8 text-sm leading-8">
+VELØR is more than clothing. It's a statement of individuality,
+confidence and a different perspective on modern fashion.
+</p>
+</section>
+
+<section id="contact" class="border-t border-gray-900 p-12 text-center">
+<h2 class="text-3xl font-bold tracking-widest">VELØR.</h2>
+<p class="mono text-xs text-gray-600 mt-5">BEYOND ORDINARY — 2026</p>
+</section>
+
+<div class="cart" id="cart">
+<div class="flex justify-between items-center mb-10">
+<h2 class="text-2xl font-bold">YOUR BAG</h2>
+<button onclick="toggleCart()" class="text-2xl">×</button>
+</div>
+<div id="cartItems" class="space-y-5"></div>
+<div class="absolute bottom-8 left-7 right-7">
+<div class="flex justify-between mb-5 mono text-sm">
+<span>TOTAL</span>
+<span id="total">EGP 0</span>
+</div>
+<button onclick="checkout()" class="btn w-full">PLACE ORDER</button>
+</div>
+</div>
+
+<script>
+const products=[
+{
+name:"OVERSIZED TEE",
+price:850,
+category:"ESSENTIALS",
+image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700"
+},
+{
+name:"STREET HOODIE",
+price:1450,
+category:"STREETWEAR",
+image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=700"
+},
+{
+name:"URBAN JACKET",
+price:2100,
+category:"OUTERWEAR",
+image:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=700"
+},
+{
+name:"CLASSIC SHIRT",
+price:1100,
+category:"NEW ARRIVAL",
+image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=700"
+}
+];
+
+let cart=[];
+
+function renderProducts(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<div class="overflow-hidden">
+<img src="${p.image}" alt="${p.name}">
+</div>
+<div class="p-5">
+<p class="mono text-gray-500 text-xs mb-3">${p.category}</p>
+<h3 class="font-semibold text-sm">${p.name}</h3>
+<div class="flex justify-between items-center mt-5">
+<span class="mono text-sm">EGP ${p.price}</span>
+<button onclick="addToCart(${i})" class="text-xs border border-gray-600 px-3 py-2 hover:bg-white hover:text-black transition">+ ADD</button>
+</div>
+</div>
+</div>
+`).join("");
+}
+
+function addToCart(index){
+cart.push(products[index]);
+renderCart();
+}
+
+function renderCart(){
+document.getElementById("cartCount").textContent=cart.length;
+document.getElementById("cartItems").innerHTML=cart.map((p,i)=>`
+<div class="flex justify-between border-b border-gray-800 pb-4">
+<div>
+<p class="text-sm">${p.name}</p>
+<p class="mono text-xs text-gray-500 mt-2">EGP ${p.price}</p>
+</div>
+<button onclick="removeItem(${i})" class="text-gray-500">REMOVE</button>
+</div>
+`).join("");
+
+document.getElementById("total").textContent=
+"EGP "+cart.reduce((sum,p)=>sum+p.price,0);
+}
+
+function removeItem(index){
+cart.splice(index,1);
+renderCart();
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("open");
+}
+
+function checkout(){
+if(cart.length===0){
+alert("Your bag is empty!");
+return;
+}
+alert("Demo checkout. Connect a real order and payment service before accepting payments.");
+}
+
+renderProducts();
+
+gsap.from(".hero h1",{
+y:100,opacity:0,duration:1.5,ease:"power4.out"
+});
+
+gsap.from(".hero p,.hero a",{
+y:30,opacity:0,duration:1,stagger:.2,delay:.5
+});
+</script>
+
+</body>
+</html>
